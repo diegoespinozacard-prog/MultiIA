@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MultiIA — Plataforma de Inteligencia Artificial Empresarial</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#F8F9FB; --bg2:#F0F2F5; --white:#FFFFFF;
+  --text:#2C2C2C; --muted:#6B7280; --light:#9CA3AF;
+  --border:#E5E7EB; --accent:#FFC107; --accent2:#FFB300;
+  --accent-bg:#FFF8E1;
+  --p1:#FFC107; --p2:#3B82F6; --p3:#10B981;
+  --shadow:0 2px 12px rgba(0,0,0,0.07);
+  --shadow-md:0 8px 32px rgba(0,0,0,0.10);
+  --shadow-lg:0 16px 48px rgba(0,0,0,0.13);
+  --radius:16px; --radius-sm:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;line-height:1.6;overflow-x:hidden;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(248,249,251,0.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 48px;height:68px;display:flex;align-items:center;justify-content:space-between;gap:24px;}
+.logo-wrap{display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0;}
+.logo-text{font-size:20px;font-weight:800;color:var(--text);letter-spacing:-0.03em;}
+.logo-text span{color:var(--accent);}
+.nav-links{display:flex;align-items:center;gap:4px;list-style:none;}
+.nav-links a{font-size:13px;font-weight:500;color:var(--muted);text-decoration:none;padding:7px 14px;border-radius:8px;transition:all 0.2s;}
+.nav-links a:hover{color:var(--text);background:var(--bg2);}
+.nav-actions{display:flex;gap:8px;flex-shrink:0;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;font-size:13px;font-weight:600;border:none;cursor:pointer;text-decoration:none;border-radius:10px;transition:all 0.2s;padding:9px 18px;}
+.btn-outline{background:transparent;color:var(--text);border:1.5px solid var(--border);}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent2);}
+.btn-primary{background:var(--accent);color:#000;}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 4px 16px rgba(255,193,7,0.35);}
+.btn-dark{background:var(--text);color:#fff;}
+.btn-dark:hover{background:#111;transform:translateY(-1px);}
+.btn-lg{padding:14px 28px;font-size:15px;border-radius:12px;}
+.btn-xl{padding:16px 36px;font-size:16px;border-radius:14px;}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 48px 80px;position:relative;overflow:hidden;}
+.hero::before,.hero::after{content:'';position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;}
+.hero::before{width:600px;height:600px;background:rgba(255,193,7,0.11);top:-100px;right:-100px;}
+.hero::after{width:500px;height:500px;background:rgba(59,130,246,0.06);bottom:-100px;left:-100px;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--accent-bg);color:var(--accent2);border:1px solid rgba(255,193,7,0.3);border-radius:99px;padding:6px 16px;font-size:12px;font-weight:600;letter-spacing:0.04em;margin-bottom:32px;animation:fadeUp 0.5s ease both;}
+.hero-badge .dot{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite;}
+.hero h1{font-size:clamp(3.5rem,9vw,7rem);font-weight:800;letter-spacing:-0.06em;line-height:1.0;color:var(--text);margin-bottom:8px;animation:fadeUp 0.5s 0.1s ease both;}
+.hero h1 span{color:var(--accent);}
+.hero-sub{font-size:clamp(1rem,2.5vw,1.2rem);color:var(--muted);max-width:540px;line-height:1.75;margin:20px auto 44px;animation:fadeUp 0.5s 0.2s ease both;}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;animation:fadeUp 0.5s 0.3s ease both;}
+.hero-visual{margin-top:64px;animation:fadeUp 0.5s 0.4s ease both;position:relative;z-index:1;}
+.llm-grid{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;max-width:580px;margin:0 auto;}
+.llm-pill{background:var(--white);border:1.5px solid var(--border);border-radius:99px;padding:10px 20px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--text);box-shadow:var(--shadow);transition:all 0.25s;}
+.llm-pill:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:var(--accent);}
+.llm-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.hero-stats{display:flex;gap:48px;justify-content:center;margin-top:48px;flex-wrap:wrap;}
+.stat{text-align:center;}
+.stat-num{font-size:32px;font-weight:800;color:var(--text);letter-spacing:-0.04em;display:block;}
+.stat-num em{color:var(--accent);font-style:normal;}
+.stat-label{font-size:12px;color:var(--muted);font-weight:500;margin-top:4px;}
+
+/* SECTIONS */
+.section{padding:100px 48px;max-width:1200px;margin:0 auto;}
+.section-label{display:inline-flex;align-items:center;gap:8px;background:var(--accent-bg);color:var(--accent2);border-radius:99px;padding:5px 14px;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:16px;}
+h2{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;letter-spacing:-0.04em;color:var(--text);line-height:1.15;}
+.section-intro{color:var(--muted);font-size:16px;line-height:1.7;max-width:500px;margin-top:12px;}
+.products-header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:24px;margin-bottom:56px;}
+.full-divider{border:none;border-top:1px solid var(--border);margin:0;}
+
+/* PRODUCT CARDS */
+.product-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:28px;box-shadow:var(--shadow);opacity:0;transform:translateY(24px);transition:opacity 0.5s ease,transform 0.5s ease,box-shadow 0.3s;}
+.product-card.visible{opacity:1;transform:translateY(0);}
+.product-card:hover{box-shadow:var(--shadow-lg);}
+.card-top{padding:44px 48px 0;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:start;}
+.card-num{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--light);margin-bottom:10px;}
+.product-badge{display:inline-flex;align-items:center;border-radius:99px;padding:4px 14px;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:14px;}
+.p1-badge{background:rgba(255,193,7,0.12);color:#92400E;border:1px solid rgba(255,193,7,0.3);}
+.p2-badge{background:rgba(59,130,246,0.1);color:#1D4ED8;border:1px solid rgba(59,130,246,0.25);}
+.p3-badge{background:rgba(16,185,129,0.1);color:#065F46;border:1px solid rgba(16,185,129,0.25);}
+.card-title{font-size:clamp(1.4rem,3vw,2rem);font-weight:800;letter-spacing:-0.03em;color:var(--text);line-height:1.1;margin-bottom:14px;}
+.card-desc{font-size:15px;color:var(--muted);line-height:1.7;max-width:560px;}
+.card-icon{width:72px;height:72px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0;}
+.p1 .card-icon{background:rgba(255,193,7,0.1);}
+.p2 .card-icon{background:rgba(59,130,246,0.1);}
+.p3 .card-icon{background:rgba(16,185,129,0.1);}
+.card-body{padding:36px 48px 48px;display:grid;grid-template-columns:1fr 1fr;gap:40px;}
+.llm-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;}
+.llm-chip{display:flex;align-items:center;gap:6px;background:var(--bg);border:1.5px solid var(--border);border-radius:99px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--text);transition:all 0.2s;}
+.llm-chip:hover{border-color:var(--accent);background:var(--accent-bg);}
+.chip-dot{width:7px;height:7px;border-radius:50%;}
+
+/* ACCORDION */
+.accordion-block h4,.flow-block h4{font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--light);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.accordion{border:1.5px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;}
+.acc-item{border-bottom:1px solid var(--border);}
+.acc-item:last-child{border-bottom:none;}
+.acc-header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;cursor:pointer;background:var(--white);transition:background 0.2s;font-size:13px;font-weight:600;color:var(--text);gap:12px;}
+.acc-header:hover{background:var(--bg);}
+.acc-header.open{background:var(--bg);}
+.acc-arrow{width:20px;height:20px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;transition:transform 0.25s,background 0.2s;flex-shrink:0;}
+.acc-header.open .acc-arrow{transform:rotate(180deg);background:var(--accent);}
+.acc-body{max-height:0;overflow:hidden;transition:max-height 0.35s ease,padding 0.2s;font-size:13px;color:var(--muted);line-height:1.6;padding:0 18px;background:var(--bg);}
+.acc-body.open{max-height:200px;padding:14px 18px;}
+.acc-example{margin-top:8px;padding:10px 12px;background:var(--white);border-radius:8px;border-left:3px solid var(--accent);font-size:12px;color:var(--text);font-style:italic;}
+
+/* FLOW */
+.flow-steps{display:flex;flex-direction:column;gap:0;}
+.flow-step{display:flex;gap:14px;align-items:flex-start;}
+.flow-line{display:flex;flex-direction:column;align-items:center;flex-shrink:0;}
+.flow-dot{width:10px;height:10px;border-radius:50%;margin-top:4px;flex-shrink:0;}
+.flow-connector{width:1px;height:26px;background:var(--border);margin:3px 0;}
+.flow-step:last-child .flow-connector{display:none;}
+.flow-content{padding-bottom:18px;}
+.flow-tool{font-size:11px;font-weight:700;letter-spacing:0.04em;margin-bottom:2px;}
+.flow-desc{font-size:12px;color:var(--muted);line-height:1.5;}
+.p1 .flow-dot{background:var(--p1);}
+.p2 .flow-dot{background:var(--p2);}
+.p3 .flow-dot{background:var(--p3);}
+.p1 .flow-tool{color:#92400E;}
+.p2 .flow-tool{color:#1D4ED8;}
+.p3 .flow-tool{color:#065F46;}
+
+/* PILLARS */
+.pillars-section{background:var(--text);padding:100px 48px;}
+.pillars-inner{max-width:1200px;margin:0 auto;}
+.pillars-section .section-label{background:rgba(255,193,7,0.15);color:var(--accent);}
+.pillars-section h2{color:#fff;}
+.pillars-section .section-intro{color:rgba(255,255,255,0.45);max-width:480px;}
+.pillars-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:56px;}
+.pillar{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);padding:44px 36px;transition:background 0.3s;}
+.pillar:first-child{border-radius:var(--radius) 0 0 var(--radius);}
+.pillar:last-child{border-radius:0 var(--radius) var(--radius) 0;}
+.pillar:hover{background:rgba(255,255,255,0.07);}
+.pillar-icon{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:24px;}
+.pillar:nth-child(1) .pillar-icon{background:rgba(255,193,7,0.15);}
+.pillar:nth-child(2) .pillar-icon{background:rgba(59,130,246,0.15);}
+.pillar:nth-child(3) .pillar-icon{background:rgba(16,185,129,0.15);}
+.pillar h3{font-size:18px;font-weight:700;color:#fff;margin-bottom:10px;letter-spacing:-0.02em;}
+.pillar p{font-size:13px;color:rgba(255,255,255,0.4);line-height:1.7;}
+.pillar-num{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.15em;color:rgba(255,255,255,0.18);margin-bottom:20px;}
+
+/* CONTACT */
+.contact-section{padding:100px 48px;max-width:1200px;margin:0 auto;}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start;}
+.contact-cta-box{background:var(--text);border-radius:var(--radius);padding:48px 40px;color:#fff;}
+.contact-cta-box h3{font-size:24px;font-weight:800;letter-spacing:-0.03em;margin-bottom:12px;}
+.contact-cta-box p{color:rgba(255,255,255,0.45);font-size:14px;line-height:1.7;margin-bottom:28px;}
+.cta-btns{display:flex;flex-direction:column;gap:10px;}
+.btn-yellow{background:var(--accent);color:#000;font-size:14px;padding:13px 24px;border-radius:10px;font-weight:700;border:none;cursor:pointer;font-family:inherit;transition:all 0.2s;text-align:center;}
+.btn-yellow:hover{background:var(--accent2);}
+.btn-ghost{background:rgba(255,255,255,0.07);color:#fff;font-size:14px;padding:13px 24px;border-radius:10px;font-weight:600;border:1px solid rgba(255,255,255,0.12);cursor:pointer;font-family:inherit;transition:all 0.2s;text-align:center;}
+.btn-ghost:hover{background:rgba(255,255,255,0.13);}
+.contact-form-wrap{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius);padding:40px;box-shadow:var(--shadow-md);}
+.contact-form-wrap h3{font-size:20px;font-weight:700;letter-spacing:-0.02em;margin-bottom:24px;}
+.form-group{margin-bottom:16px;}
+.form-group label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0.04em;display:block;margin-bottom:6px;}
+.form-group input,.form-group textarea{width:100%;padding:11px 14px;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;font-family:inherit;font-size:13px;color:var(--text);transition:border-color 0.2s;resize:none;outline:none;}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--accent);background:var(--white);}
+.form-group textarea{height:88px;}
+.form-submit{width:100%;margin-top:8px;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);backdrop-filter:blur(4px);z-index:500;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--white);border-radius:var(--radius);padding:44px 40px;max-width:460px;width:90%;box-shadow:var(--shadow-lg);position:relative;animation:fadeUp 0.3s ease;}
+.modal-box h3{font-size:20px;font-weight:700;letter-spacing:-0.02em;margin-bottom:6px;}
+.modal-box p{font-size:13px;color:var(--muted);margin-bottom:24px;}
+.modal-close{position:absolute;top:16px;right:16px;width:28px;height:28px;border-radius:50%;background:var(--bg2);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--muted);transition:all 0.2s;}
+.modal-close:hover{background:var(--border);}
+
+/* FOOTER */
+footer{background:var(--white);border-top:1px solid var(--border);padding:32px 48px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;}
+.footer-copy{font-size:12px;color:var(--light);}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.8)}}
+#progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);z-index:999;transition:width 0.1s;}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  nav{padding:0 20px;}
+  .nav-links{display:none;}
+  .hero{padding:100px 24px 60px;}
+  .section,.contact-section{padding:60px 24px;}
+  .card-top{padding:32px 24px 0;grid-template-columns:1fr;}
+  .card-body{padding:28px 24px 36px;grid-template-columns:1fr;}
+  .pillars-section{padding:60px 24px;}
+  .pillars-grid{grid-template-columns:1fr;gap:12px;}
+  .pillar{border-radius:var(--radius) !important;}
+  .contact-grid{grid-template-columns:1fr;gap:32px;}
+  footer{padding:24px;flex-direction:column;text-align:center;}
+  .products-header{flex-direction:column;}
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3 id="modal-title">Solicitar Demo</h3>
+    <p id="modal-desc">Completa el formulario y nos pondremos en contacto contigo en menos de 24 horas.</p>
+    <div class="form-group"><label>NOMBRE</label><input type="text" value="Diego Espinoza"></div>
+    <div class="form-group"><label>TELÉFONO</label><input type="text" value="959950520"></div>
+    <div class="form-group"><label>EMPRESA</label><input type="text" placeholder="Tu empresa"></div>
+    <div class="form-group"><label>MENSAJE</label><textarea placeholder="¿En qué podemos ayudarte?"></textarea></div>
+    <button class="btn btn-primary btn-lg form-submit" onclick="submitForm()">Enviar solicitud →</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#inicio" class="logo-wrap">
+    <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="18" cy="18" r="7" fill="#FFC107"/>
+      <circle cx="18" cy="18" r="3" fill="#fff"/>
+      <circle cx="5" cy="9"  r="3" fill="#FFC107" opacity="0.7"/>
+      <circle cx="31" cy="9"  r="3" fill="#FFC107" opacity="0.7"/>
+      <circle cx="5" cy="27" r="3" fill="#FFC107" opacity="0.5"/>
+      <circle cx="31" cy="27" r="3" fill="#FFC107" opacity="0.5"/>
+      <circle cx="18" cy="3"  r="2.5" fill="#FFC107" opacity="0.55"/>
+      <line x1="18" y1="11" x2="18" y2="5.5" stroke="#FFC107" stroke-width="1.2" opacity="0.45"/>
+      <line x1="12" y1="14" x2="7.5" y2="11"   stroke="#FFC107" stroke-width="1.2" opacity="0.45"/>
+      <line x1="24" y1="14" x2="28.5" y2="11"  stroke="#FFC107" stroke-width="1.2" opacity="0.45"/>
+      <line x1="12" y1="22" x2="7.5" y2="25"   stroke="#FFC107" stroke-width="1.2" opacity="0.35"/>
+      <line x1="24" y1="22" x2="28.5" y2="25"  stroke="#FFC107" stroke-width="1.2" opacity="0.35"/>
+    </svg>
+    <span class="logo-text">Mult<span>IA</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#inicio">Inicio</a></li>
+    <li><a href="#productos">Productos</a></li>
+    <li><a href="#pilares">Conocer más</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="btn btn-outline" onclick="openModal('Solicitar Demo','Completa el formulario y te contactamos en menos de 24 horas.')">Solicitar demo</button>
+    <button class="btn btn-dark" onclick="openModal('Hablar con un Experto','Un especialista de MultiIA te responderá a la brevedad.')">Hablar con experto</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="hero-badge"><div class="dot"></div> Plataforma Empresarial de IA · 2026</div>
+  <h1>Multi<span>IA</span></h1>
+  <p class="hero-sub">Una plataforma que conecta múltiples inteligencias artificiales, conocimiento empresarial y automatización de procesos.</p>
+  <div class="hero-actions">
+    <a href="#productos" class="btn btn-primary btn-xl">Ver productos</a>
+    <a href="#pilares" class="btn btn-outline btn-xl">Conocer más</a>
+    <button class="btn btn-dark btn-xl" onclick="openModal('Solicitar Demo','Completa el formulario y te contactamos.')">Solicitar demo</button>
+    <button class="btn btn-outline btn-xl" onclick="openModal('Hablar con un Experto','Un especialista te responderá a la brevedad.')">Hablar con experto</button>
+  </div>
+  <div class="hero-visual">
+    <div class="llm-grid">
+      <div class="llm-pill"><div class="llm-dot" style="background:#10A37F"></div> OpenAI · ChatGPT</div>
+      <div class="llm-pill"><div class="llm-dot" style="background:#D97706"></div> Anthropic · Claude</div>
+      <div class="llm-pill"><div class="llm-dot" style="background:#4285F4"></div> Google · Gemini</div>
+      <div class="llm-pill"><div class="llm-dot" style="background:#111111"></div> xAI · Grok</div>
+      <div class="llm-pill"><div class="llm-dot" style="background:#0078D4"></div> Microsoft · Copilot</div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">5<em>+</em></span><div class="stat-label">Modelos LLM</div></div>
+      <div class="stat"><span class="stat-num">3</span><div class="stat-label">Productos</div></div>
+      <div class="stat"><span class="stat-num">1</span><div class="stat-label">Plataforma unificada</div></div>
+    </div>
+  </div>
+</section>
+
+<hr class="full-divider">
+
+<!-- PRODUCTOS -->
+<div class="section" id="productos">
+  <div class="products-header">
+    <div>
+      <div class="section-label">Nuestros productos</div>
+      <h2>Tres productos.<br>Un ecosistema.</h2>
+    </div>
+    <p class="section-intro">Cada producto resuelve un desafío empresarial distinto. Juntos, forman la plataforma de IA más completa del mercado.</p>
+  </div>
+
+  <!-- P1 -->
+  <div class="product-card p1">
+    <div class="card-top">
+      <div>
+        <div class="card-num">// PRODUCTO 01</div>
+        <div class="product-badge p1-badge">MultiIA</div>
+        <div class="card-title">Plataforma Multi-LLM<br>Colaborativa</div>
+        <p class="card-desc">Una plataforma que conecta múltiples modelos de IA y permite cambiar entre ellos según la tarea. Todos los modelos comparten el mismo contexto del proyecto.</p>
+        <div class="llm-chips">
+          <div class="llm-chip"><div class="chip-dot" style="background:#10A37F"></div>OpenAI</div>
+          <div class="llm-chip"><div class="chip-dot" style="background:#D97706"></div>Anthropic</div>
+          <div class="llm-chip"><div class="chip-dot" style="background:#4285F4"></div>Google</div>
+          <div class="llm-chip"><div class="chip-dot" style="background:#111"></div>xAI</div>
+          <div class="llm-chip"><div class="chip-dot" style="background:#0078D4"></div>Microsoft</div>
+        </div>
+      </div>
+      <div class="card-icon">🔗</div>
+    </div>
+    <div class="card-body">
+      <div class="accordion-block">
+        <h4>Capacidades</h4>
+        <div class="accordion">
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)"><span>🤝 Espacios colaborativos</span><div class="acc-arrow">▾</div></div>
+            <div class="acc-body">Usuarios y modelos trabajando simultáneamente en el mismo proyecto.<div class="acc-example">💬 Tu equipo de marketing y ChatGPT crean una campaña juntos en tiempo real.</div></div>
+          </div>
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)"><span>🔄 Cambio dinámico de modelo</span><div class="acc-arrow">▾</div></div>
+            <div class="acc-body">Cambia entre ChatGPT, Claude, Gemini, Grok o Copilot según la tarea, sin perder el contexto.<div class="acc-example">💬 Usas Claude para redactar y Gemini para analizar datos, todo en el mismo flujo.</div></div>
+          </div>
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)"><span>🧩 Contexto compartido</span><div class="acc-arrow">▾</div></div>
+            <div class="acc-body">Todas las IAs conocen el historial completo del proyecto. No hay que repetir instrucciones.<div class="acc-example">💬 Grok genera un video basado en la historia que ChatGPT creó hace 10 minutos.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="flow-block">
+        <h4>Ejemplo de flujo de trabajo</h4>
+        <div class="flow-steps">
+          <div class="flow-step"><div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div><div class="flow-content"><div class="flow-tool">ChatGPT</div><div class="flow-desc">Crea la historia base del proyecto</div></div></div>
+          <div class="flow-step"><div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div><div class="flow-content"><div class="flow-tool">Grok</div><div class="flow-desc">Genera un video basado en la historia</div></div></div>
+          <div class="flow-step"><div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div><div class="flow-content"><div class="flow-tool">Claude</div><div class="flow-desc">Crea la campaña de marketing</div></div></div>
+          <div class="flow-step"><div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div><div class="flow-content"><div class="flow-tool">Gemini</div><div class="flow-desc">Analiza datos y optimiza el contenido</div></div></div>
+          <div class="flow-step"><div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div><div class="flow-content"><div class="flow-tool">Copilot</div><div class="flow-desc">Crea el dashboard de resultados en Excel</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- P2 -->
+  <div class="product-card p2">
+    <div class="card-top">
+      <div>
+        <div class="card-num">// PRODUCTO 02</div>
+        <div class="product-badge p2-badge">Agentes de Conocimiento</div>
+        <div class="card-title">Tu empresa sabe más<br>de lo que crees</div>
+        <p class="card-desc">Agentes de IA entrenados con la información interna de tu empresa. Los empleados hacen preguntas en lenguaje natural y obtienen respuestas precisas basadas en documentos reales.</p>
+      </div>
+      <div class="card-icon">🧠</div>
+    </div>
+    <div class="card-body">
+      <div class="accordion-block">
+        <h4>Capacidades</h4>
+        <div class="accordion">
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)"><span>❓ Consultas internas</span><div class="acc-arrow">▾</div></div>
+            <div class="acc-body">Responde preguntas basadas en documentos, políticas y manuales internos.<div class="acc-example">💬 "¿Cuántos días de vacaciones tengo?" → Respuesta inmediata desde RRHH.</div></div>
+          </div>
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)"><span>⚡ Acciones automáticas</span><div class="acc-arrow">▾</div></div>
+            <div class="acc-body">El agente no solo responde, también ejecuta acciones como enviar correos o solicitar aprobaciones.<div class="acc-example">💬 Solicitas vacaciones y el agente envía automáticamente el correo al responsable.</div></div>
+          </div>
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)"><span>🔍 Búsqueda inteligente</span><div class="acc-arrow">▾</div></div>
+            <div class="acc-body">Encuentra información en cientos de documentos en segundos.<div class="acc-example">💬 "¿Cuál es la política de gastos para viajes?" → Respuesta en 2 segundos.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="flow-block">
+        <h4>Ejemplo: Agente de RRHH</h4>
+        <div class="flow-steps">
+          <div class="flow-step"><div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div><div class="flow-content"><div class="flow-tool">Empleado consulta</div><div class="flow-desc">"¿Cuántos días de vacaciones tengo?"</div></div></div>
+          <div class="flow-step"><div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div><div class="flow-content"><div class="flow-tool">Agente busca</div><div class="flow-desc">Accede a la base de datos interna de RRHH</div></div></div>
+          <div class="flow-step"><div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div><div class="flow-content"><div class="flow-tool">Respuesta precisa</div><div class="flow-desc">"Tienes 8 días disponibles este trimestre"</div></div></div>
+          <div class="flow-step"><div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div><div class="flow-content"><div class="flow-tool">Acción automática</div><div class="flow-desc">Envía solicitud de aprobación al jefe directo</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- P3 -->
+  <div class="product-card p3">
+    <div class="card-top">
+      <div>
+        <div class="card-num">// PRODUCTO 03</div>
+        <div class="product-badge p3-badge">Agentes de Automatización</div>
+        <div class="card-title">Elimina el trabajo<br>manual repetitivo</div>
+        <p class="card-desc">Agentes diseñados para automatizar procesos completos. Desde la solicitud inicial hasta la ejecución final, integrados con los sistemas empresariales existentes.</p>
+      </div>
+      <div class="card-icon">⚙️</div>
+    </div>
+    <div class="card-body">
+      <div class="accordion-block">
+        <h4>Capacidades</h4>
+        <div class="accordion">
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)"><span>🤖 Automatización de procesos</span><div class="acc-arrow">▾</div></div>
+            <div class="acc-body">Ejecuta tareas repetitivas de forma automática, sin intervención humana.<div class="acc-example">💬 Procesa 100 solicitudes de crédito diarias sin errores y en minutos.</div></div>
+          </div>
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)"><span>🔌 Integración con sistemas</span><div class="acc-arrow">▾</div></div>
+            <div class="acc-body">Se conecta con ERP, CRM, bases de datos y cualquier herramienta empresarial existente.<div class="acc-example">💬 Actualiza automáticamente el CRM cuando se aprueba una solicitud.</div></div>
+          </div>
+          <div class="acc-item">
+            <div class="acc-header" onclick="toggleAcc(this)"><span>🔀 Workflows inteligentes</span><div class="acc-arrow">▾</div></div>
+            <div class="acc-body">Orquesta procesos completos con múltiples pasos, condiciones y aprobaciones automáticas.<div class="acc-example">💬 Si el monto supera $50,000, activa automáticamente la revisión del comité.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="flow-block">
+        <h4>Caso: Solicitudes de crédito bancario</h4>
+        <div class="flow-steps">
+          <div class="flow-step"><div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div><div class="flow-content"><div class="flow-tool">1 — Solicitud recibida</div><div class="flow-desc">El cliente inicia su solicitud de crédito</div></div></div>
+          <div class="flow-step"><div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div><div class="flow-content"><div class="flow-tool">2 — Solicita documentos</div><div class="flow-desc">El agente recopila toda la documentación necesaria</div></div></div>
+          <div class="flow-step"><div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div><div class="flow-content"><div class="flow-tool">3 — Extrae y estructura datos</div><div class="flow-desc">Procesa y organiza la información automáticamente</div></div></div>
+          <div class="flow-step"><div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div><div class="flow-content"><div class="flow-tool">4 — Activa aprobación</div><div class="flow-desc">Completa formularios y lanza el flujo de aprobación</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="full-divider">
+
+<!-- PILARES -->
+<div class="pillars-section" id="pilares">
+  <div class="pillars-inner">
+    <div class="section-label">Propuesta de valor</div>
+    <h2>Una plataforma que combina<br>inteligencia, conocimiento y automatización.</h2>
+    <p class="section-intro" style="margin-top:12px;">Tres pilares diseñados para transformar cada área de tu empresa.</p>
+    <div class="pillars-grid">
+      <div class="pillar">
+        <div class="pillar-num">// 01</div>
+        <div class="pillar-icon">🔗</div>
+        <h3>Inteligencia MultiIA</h3>
+        <p>Conecta ChatGPT, Claude, Gemini, Grok y Copilot en un solo flujo de trabajo. El mejor modelo para cada tarea.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">// 02</div>
+        <div class="pillar-icon">🧠</div>
+        <h3>Agentes de Conocimiento</h3>
+        <p>Tu empresa tiene información valiosa. Los agentes la convierten en respuestas inmediatas y acciones concretas.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">// 03</div>
+        <div class="pillar-icon">⚙️</div>
+        <h3>Agentes de Automatización</h3>
+        <p>Elimina el trabajo repetitivo. Los agentes ejecutan flujos completos, integran sistemas y reducen errores a cero.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="full-divider">
+
+<!-- CONTACTO -->
+<div class="contact-section" id="contacto">
+  <div style="text-align:center;margin-bottom:56px;">
+    <div class="section-label" style="display:inline-flex;">Contáctanos</div>
+    <h2 style="margin-top:12px;">Empieza con MultiIA hoy.</h2>
+    <p class="section-intro" style="margin:12px auto 0;text-align:center;">Habla con un especialista o solicita una demo personalizada.</p>
+  </div>
+  <div class="contact-grid">
+    <div class="contact-cta-box">
+      <h3>¿Listo para transformar tu empresa?</h3>
+      <p>Únete a las organizaciones que ya usan MultiIA para operar más rápido, con menos errores y más conocimiento disponible.</p>
+      <div class="cta-btns">
+        <button class="btn-yellow" onclick="openModal('Solicitar Demo','Completa el formulario y te contactamos en menos de 24 horas.')">🚀 Solicitar demo</button>
+        <button class="btn-ghost" onclick="openModal('Hablar con un Experto','Un especialista de MultiIA te responderá a la brevedad.')">💬 Hablar con un experto</button>
+      </div>
+    </div>
+    <div class="contact-form-wrap">
+      <h3>Envíanos un mensaje</h3>
+      <div class="form-group"><label>NOMBRE</label><input type="text" value="Diego Espinoza"></div>
+      <div class="form-group"><label>TELÉFONO</label><input type="text" value="959950520"></div>
+      <div class="form-group"><label>EMPRESA</label><input type="text" placeholder="Tu empresa"></div>
+      <div class="form-group"><label>MENSAJE</label><textarea placeholder="¿En qué podemos ayudarte?"></textarea></div>
+      <button class="btn btn-primary btn-lg form-submit" onclick="submitForm()">Enviar mensaje →</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#inicio" class="logo-wrap" style="text-decoration:none;">
+    <svg width="28" height="28" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="7" fill="#FFC107"/><circle cx="18" cy="18" r="3" fill="#fff"/><circle cx="5" cy="9" r="3" fill="#FFC107" opacity="0.7"/><circle cx="31" cy="9" r="3" fill="#FFC107" opacity="0.7"/><circle cx="5" cy="27" r="3" fill="#FFC107" opacity="0.5"/><circle cx="31" cy="27" r="3" fill="#FFC107" opacity="0.5"/><line x1="18" y1="11" x2="18" y2="5.5" stroke="#FFC107" stroke-width="1.2" opacity="0.45"/><line x1="12" y1="14" x2="7.5" y2="11" stroke="#FFC107" stroke-width="1.2" opacity="0.45"/><line x1="24" y1="14" x2="28.5" y2="11" stroke="#FFC107" stroke-width="1.2" opacity="0.45"/></svg>
+    <span class="logo-text">Mult<span>IA</span></span>
+  </a>
+  <p class="footer-copy">© 2026 MultiIA · Plataforma de Inteligencia Artificial Empresarial</p>
+  <p class="footer-copy" style="font-family:'IBM Plex Mono',monospace;font-size:11px;">Desplegado en Netlify</p>
+</footer>
+
+<script>
+// Progress bar
+window.addEventListener('scroll',()=>{
+  const h=document.documentElement;
+  document.getElementById('progress').style.width=(h.scrollTop/(h.scrollHeight-window.innerHeight)*100)+'%';
+});
+
+// Accordion
+function toggleAcc(header){
+  const body=header.nextElementSibling;
+  const isOpen=body.classList.contains('open');
+  header.closest('.accordion').querySelectorAll('.acc-header').forEach(h=>h.classList.remove('open'));
+  header.closest('.accordion').querySelectorAll('.acc-body').forEach(b=>b.classList.remove('open'));
+  if(!isOpen){header.classList.add('open');body.classList.add('open');}
+}
+
+// Scroll reveal
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});
+},{threshold:0.08});
+document.querySelectorAll('.product-card').forEach(el=>obs.observe(el));
+
+// Modal
+function openModal(title,desc){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-desc').textContent=desc;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+function submitForm(){closeModal();setTimeout(()=>alert('✅ ¡Mensaje enviado! Te contactaremos pronto.'),200);}
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    e.preventDefault();
+    const t=document.querySelector(a.getAttribute('href'));
+    if(t)t.scrollIntoView({behavior:'smooth'});
+  });
+});
+</script>
+</body>
+</html>
